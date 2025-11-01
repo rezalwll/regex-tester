@@ -1,0 +1,1 @@
+import test from"node:test";import assert from"node:assert/strict";import{compileRegex}from"../src/regex/compiler.js";test("compiler reports syntax errors without throwing",()=>{assert.ok(compileRegex("(").error);assert.equal(compileRegex("a+","i").regex.flags,"i")});

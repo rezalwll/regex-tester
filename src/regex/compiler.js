@@ -1,0 +1,1 @@
+export function compileRegex(source,flags="g"){try{return{regex:new RegExp(source,flags),error:null};}catch(error){return{regex:null,error:error instanceof Error?error.message:"Invalid regular expression"};}}
