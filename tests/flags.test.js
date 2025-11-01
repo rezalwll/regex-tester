@@ -1,0 +1,1 @@
+import test from"node:test";import assert from"node:assert/strict";import{normalizeFlags}from"../src/regex/flags.js";test("flags are filtered, deduplicated, and stable",()=>assert.equal(normalizeFlags("ggi?m"),"gim"));
