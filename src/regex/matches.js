@@ -1,0 +1,1 @@
+export function collectMatches(regex,input,limit=500){const expression=regex.global?regex:new RegExp(regex.source,regex.flags+"g"),matches=[];for(const match of input.matchAll(expression)){matches.push({value:match[0],index:match.index??0,groups:{...(match.groups??{})}});if(matches.length>=limit)break;}return matches;}

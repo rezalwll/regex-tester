@@ -1,0 +1,1 @@
+import test from"node:test";import assert from"node:assert/strict";import{collectMatches}from"../src/regex/matches.js";test("matcher returns positions and named groups",()=>assert.deepEqual(collectMatches(/(?<word>\w+)/g,"one two")[1],{value:"two",index:4,groups:{word:"two"}}));
