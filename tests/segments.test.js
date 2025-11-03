@@ -1,0 +1,1 @@
+import test from"node:test";import assert from"node:assert/strict";import{matchSegments}from"../src/regex/segments.js";test("zero-width matches still advance visualization",()=>assert.deepEqual(matchSegments("ab",[{index:1,value:""}]).map(x=>x.value),["a","b"]));
