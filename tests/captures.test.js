@@ -1,0 +1,1 @@
+import test from"node:test";import assert from"node:assert/strict";import{captureRows}from"../src/regex/captures.js";test("optional captures retain participation state",()=>{const row=captureRows(/(a)?(b)/.exec("b"))[0];assert.equal(row.value,null);assert.equal(row.participated,false)});
