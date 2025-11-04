@@ -1,0 +1,1 @@
+export function replacementPreview(input,regex,replacement){const global=regex.global?regex:new RegExp(regex.source,regex.flags+"g");return{output:input.replace(global,replacement),changed:global.test(input)};}

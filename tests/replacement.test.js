@@ -1,0 +1,1 @@
+import test from"node:test";import assert from"node:assert/strict";import{replacementPreview}from"../src/regex/replacement.js";test("replacement preview supports named captures",()=>assert.equal(replacementPreview("Ada Lovelace",/(?<first>\w+) (?<last>\w+)/,"$<last>, $<first>").output,"Lovelace, Ada"));
