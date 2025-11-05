@@ -1,0 +1,1 @@
+export function quantifierRisk(source){const nested=/\([^)]*[+*][^)]*\)[+*{]/.test(source);const ambiguous=/\.(?:\*|\+)\.(?:\*|\+)/.test(source);return{level:nested?"high":ambiguous?"medium":"low",signals:[nested&&"nested-quantifier",ambiguous&&"ambiguous-wildcards"].filter(Boolean)};}

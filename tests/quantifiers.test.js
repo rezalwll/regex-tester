@@ -1,0 +1,1 @@
+import test from"node:test";import assert from"node:assert/strict";import{quantifierRisk}from"../src/safety/quantifiers.js";test("nested repetition receives a high-risk signal",()=>assert.deepEqual(quantifierRisk("(a+)+$").signals,["nested-quantifier"]));
