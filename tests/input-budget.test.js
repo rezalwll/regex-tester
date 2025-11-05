@@ -1,0 +1,1 @@
+import test from"node:test";import assert from"node:assert/strict";import{executionBudget}from"../src/safety/input-budget.js";test("higher risk shortens the evaluation budget",()=>assert.ok(executionBudget(1000,"high")<executionBudget(1000,"low")));
