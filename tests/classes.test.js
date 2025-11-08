@@ -1,0 +1,1 @@
+import test from"node:test";import assert from"node:assert/strict";import{explainClass}from"../src/explain/classes.js";test("character class explanation exposes negation and ranges",()=>assert.deepEqual(explainClass("[^a-z]").ranges,[{from:"a",to:"z"}]));

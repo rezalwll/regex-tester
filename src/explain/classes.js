@@ -1,0 +1,1 @@
+export function explainClass(source){const negated=source.startsWith("[^");const body=source.slice(negated?2:1,-1);return{negated,ranges:[...body.matchAll(/(.)-(.)/g)].map(([,from,to])=>({from,to})),raw:body};}
