@@ -1,0 +1,1 @@
+const labels={"^":"start of input","$":"end of input",".":"any character","*":"zero or more","+":"one or more","?":"optional"};export function explainTokens(source){return[...source].map((token,index)=>({token,index,meaning:labels[token]??(token==="\\"?"escape":"literal or syntax token")}));}

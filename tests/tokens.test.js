@@ -1,0 +1,1 @@
+import test from"node:test";import assert from"node:assert/strict";import{explainTokens}from"../src/explain/tokens.js";test("token explanations preserve source positions",()=>assert.deepEqual(explainTokens("^a$").map(x=>x.index),[0,1,2]));
