@@ -1,0 +1,1 @@
+import test from"node:test";import assert from"node:assert/strict";import{findLookarounds}from"../src/explain/lookarounds.js";test("lookaround scanner distinguishes direction and polarity",()=>assert.deepEqual(findLookarounds("(?<=a)b(?!c)").map(x=>x.kind),["lookbehind","negative lookahead"]));

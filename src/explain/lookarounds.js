@@ -1,0 +1,1 @@
+export function findLookarounds(source){return[...source.matchAll(/\(\?(?<kind><=|<!|=|!)/g)].map((match)=>({index:match.index,kind:{"=":"lookahead","!":"negative lookahead","<=":"lookbehind","<!":"negative lookbehind"}[match.groups.kind]}));}
