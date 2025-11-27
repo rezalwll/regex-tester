@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { findMatches, type RegexMatch } from "@/lib/regex";
 
 type FlagKey = "g" | "i" | "m";
 
@@ -15,10 +16,34 @@ export default function RegexPlayground() {
     m: false,
   });
   const [testText, setTestText] = useState(defaultText);
+  const [matches, setMatches] = useState<RegexMatch[]>([]);
+  const [error, setError] = useState<string | undefined>();
+  const [appliedFlags, setAppliedFlags] = useState("");
+
+  const activeFlagString = useMemo(
+    () =>
+      (Object.keys(flags) as FlagKey[])
+        .filter((flag) => flags[flag])
+        .join(""),
+    [flags],
+  );
 
   const toggleFlag = (flag: FlagKey) => {
     setFlags((prev) => ({ ...prev, [flag]: !prev[flag] }));
   };
+
+  useEffect(() => {
+    if (!pattern.trim()) {
+      setError("لطفاً یک الگوی Regex وارد کنید.");
+      setMatches([]);
+      return;
+    }
+
+    const result = findMatches(pattern, activeFlagString, testText);
+    setMatches(result.matches);
+    setError(result.error);
+    setAppliedFlags(result.appliedFlags);
+  }, [activeFlagString, pattern, testText]);
 
   return (
     <section className="rounded-2xl bg-white shadow-sm ring-1 ring-slate-100">
@@ -40,6 +65,11 @@ export default function RegexPlayground() {
             الگو را فقط بنویسید؛ نیازی به اسلش‌های / / نیست. خطاهای الگو در
             مراحل بعدی بررسی خواهند شد.
           </p>
+          {error && (
+            <p className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+              {error}
+            </p>
+          )}
         </div>
         <div className="space-y-3">
           <p className="text-sm font-semibold text-slate-800">پرچم‌ها</p>
@@ -92,9 +122,21 @@ export default function RegexPlayground() {
           placeholder="متنی که می‌خواهید روی آن جست‌وجو کنید را اینجا وارد کنید"
         />
         <p className="text-xs text-slate-500 leading-5">
-          متن می‌تواند فارسی یا انگلیسی باشد. به‌زودی نتایج هایلایت‌شده و
-          گروه‌بندی شده اینجا نمایش داده می‌شود.
+          متن می‌تواند فارسی یا انگلیسی باشد. نتایج به‌صورت زنده محاسبه
+          می‌شوند و پرچم‌های فعال در بالا نمایش داده شده‌اند.
         </p>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 bg-slate-50 px-6 py-4 text-sm text-slate-700">
+        <span className="rounded-full bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200">
+          پرچم‌های اعمال‌شده: {appliedFlags || "بدون پرچم"}
+        </span>
+        <span className="rounded-full bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200">
+          تعداد تطابق‌ها: {matches.length}
+        </span>
+        <span className="text-xs text-slate-500">
+          جدول نتایج و هایلایت متن در ادامه نمایش داده خواهد شد.
+        </span>
       </div>
     </section>
   );
