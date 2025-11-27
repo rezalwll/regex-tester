@@ -7,7 +7,7 @@ import { findMatches, type RegexMatch } from "@/lib/regex";
 type FlagKey = "g" | "i" | "m" | "u";
 
 const defaultText = `این یک متن نمونه فارسی است تا الگوهای شما روی آن آزمایش شود.
-می‌توانید هر متنی وارد کنید و نتیجه را ببینید. اعداد ۱۲۳۴۵ و ایمیل test@example.com هم وجود دارد.`;
+می‌توانید هر متنی وارد کنید و نتیجه را ببینید. اعداد ۱۲۳۴۵ و 12345 و ایمیل test@example.com هم وجود دارد.`;
 
 export default function RegexPlayground() {
   const [pattern, setPattern] = useState("\\d+");
