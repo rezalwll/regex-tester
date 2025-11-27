@@ -22,6 +22,7 @@ export default function RegexPlayground() {
   const [error, setError] = useState<string | undefined>();
   const [appliedFlags, setAppliedFlags] = useState("");
   const [presetId, setPresetId] = useState<string | null>(null);
+  const [hasLoaded, setHasLoaded] = useState(false);
 
   const activeFlagString = useMemo(
     () =>
@@ -87,6 +88,13 @@ export default function RegexPlayground() {
     setFlags(nextFlags);
   };
 
+  const resetFields = () => {
+    setPattern("\\d+");
+    setFlags({ g: true, i: false, m: false, u: false });
+    setTestText(defaultText);
+    setPresetId(null);
+  };
+
   useEffect(() => {
     if (!pattern.trim()) {
       setError("لطفاً یک الگوی Regex وارد کنید.");
@@ -102,7 +110,10 @@ export default function RegexPlayground() {
 
   useEffect(() => {
     const raw = localStorage.getItem("regex-tester-fa");
-    if (!raw) return;
+    if (!raw) {
+      setHasLoaded(true);
+      return;
+    }
     try {
       const saved = JSON.parse(raw) as {
         pattern?: string;
@@ -114,12 +125,15 @@ export default function RegexPlayground() {
       if (saved.flags) setFlags(saved.flags);
       if (saved.text) setTestText(saved.text);
       if (typeof saved.presetId === "string") setPresetId(saved.presetId);
+      setHasLoaded(true);
     } catch {
-      // ignore
+      setHasLoaded(true);
+      // ignore parse errors
     }
   }, []);
 
   useEffect(() => {
+    if (!hasLoaded) return;
     localStorage.setItem(
       "regex-tester-fa",
       JSON.stringify({
@@ -129,7 +143,7 @@ export default function RegexPlayground() {
         presetId,
       }),
     );
-  }, [flags, pattern, presetId, testText]);
+  }, [flags, hasLoaded, pattern, presetId, testText]);
 
   return (
     <section className="rounded-2xl bg-white shadow-sm ring-1 ring-slate-100">
@@ -228,6 +242,15 @@ export default function RegexPlayground() {
         <span className="text-xs text-slate-500">
           جدول نتایج و هایلایت متن در ادامه نمایش داده خواهد شد.
         </span>
+        <div className="ms-auto">
+          <button
+            type="button"
+            onClick={resetFields}
+            className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700"
+          >
+            بازنشانی به حالت اولیه
+          </button>
+        </div>
       </div>
 
       <div className="space-y-3 border-t border-slate-100 p-6">
