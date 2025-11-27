@@ -18,17 +18,6 @@ export default function Home() {
               و گروه‌های گرفته‌شده را بررسی کنید.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3 text-sm text-slate-600">
-            <span className="rounded-full bg-white px-3 py-1 shadow-sm ring-1 ring-slate-100">
-              محیط واکنش‌گرا و راست‌به‌چپ
-            </span>
-            <span className="rounded-full bg-white px-3 py-1 shadow-sm ring-1 ring-slate-100">
-              مثال‌های آماده برای شروع سریع
-            </span>
-            <span className="rounded-full bg-white px-3 py-1 shadow-sm ring-1 ring-slate-100">
-              نمایش فهرست نتایج و گروه‌ها
-            </span>
-          </div>
         </header>
 
         <RegexPlayground />
