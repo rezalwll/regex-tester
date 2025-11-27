@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { regexPresets } from "@/data/presets";
 import { findMatches, type RegexMatch } from "@/lib/regex";
 
@@ -10,19 +10,38 @@ const defaultText = `این یک متن نمونه فارسی است تا الگ
 می‌توانید هر متنی وارد کنید و نتیجه را ببینید. اعداد ۱۲۳۴۵ و 12345 و ایمیل test@example.com هم وجود دارد.`;
 
 export default function RegexPlayground() {
-  const [pattern, setPattern] = useState("\\d+");
-  const [flags, setFlags] = useState<Record<FlagKey, boolean>>({
-    g: true,
-    i: false,
-    m: false,
-    u: false,
-  });
-  const [testText, setTestText] = useState(defaultText);
-  const [matches, setMatches] = useState<RegexMatch[]>([]);
-  const [error, setError] = useState<string | undefined>();
-  const [appliedFlags, setAppliedFlags] = useState("");
-  const [presetId, setPresetId] = useState<string | null>(null);
-  const [hasLoaded, setHasLoaded] = useState(false);
+  const savedState =
+    typeof window === "undefined"
+      ? null
+      : (() => {
+          const raw = localStorage.getItem("regex-tester-fa");
+          if (!raw) return null;
+          try {
+            return JSON.parse(raw) as {
+              pattern?: string;
+              flags?: Record<FlagKey, boolean>;
+              text?: string;
+              presetId?: string | null;
+            };
+          } catch {
+            return null;
+          }
+        })();
+
+  const [pattern, setPattern] = useState(savedState?.pattern ?? "\\d+");
+  const [flags, setFlags] = useState<Record<FlagKey, boolean>>(
+    savedState?.flags ?? {
+      g: true,
+      i: false,
+      m: false,
+      u: false,
+    },
+  );
+  const [testText, setTestText] = useState(savedState?.text ?? defaultText);
+  const [presetId, setPresetId] = useState<string | null>(
+    savedState?.presetId ?? null,
+  );
+  const hasLoaded = useRef(false);
 
   const activeFlagString = useMemo(
     () =>
@@ -31,41 +50,6 @@ export default function RegexPlayground() {
         .join(""),
     [flags],
   );
-
-  const highlightedSegments = useMemo(() => {
-    if (!matches.length) {
-      return [{ text: testText, highlighted: false }];
-    }
-
-    const parts: { text: string; highlighted: boolean; key: string }[] = [];
-    let lastIndex = 0;
-
-    matches.forEach((match, idx) => {
-      if (match.start > lastIndex) {
-        parts.push({
-          text: testText.slice(lastIndex, match.start),
-          highlighted: false,
-          key: `t-${idx}-${lastIndex}`,
-        });
-      }
-      parts.push({
-        text: match.text,
-        highlighted: true,
-        key: `h-${idx}-${match.start}`,
-      });
-      lastIndex = match.end;
-    });
-
-    if (lastIndex < testText.length) {
-      parts.push({
-        text: testText.slice(lastIndex),
-        highlighted: false,
-        key: `t-end-${lastIndex}`,
-      });
-    }
-
-    return parts;
-  }, [matches, testText]);
 
   const toggleFlag = (flag: FlagKey) => {
     setFlags((prev) => ({ ...prev, [flag]: !prev[flag] }));
@@ -95,45 +79,58 @@ export default function RegexPlayground() {
     setPresetId(null);
   };
 
-  useEffect(() => {
+  const matchResult = useMemo(() => {
     if (!pattern.trim()) {
-      setError("لطفاً یک الگوی Regex وارد کنید.");
-      setMatches([]);
-      return;
+      return {
+        matches: [] as RegexMatch[],
+        error: "لطفاً یک الگوی Regex وارد کنید.",
+        appliedFlags: activeFlagString,
+      };
     }
-
-    const result = findMatches(pattern, activeFlagString, testText);
-    setMatches(result.matches);
-    setError(result.error);
-    setAppliedFlags(result.appliedFlags);
+    return findMatches(pattern, activeFlagString, testText);
   }, [activeFlagString, pattern, testText]);
 
+  const highlightedSegments = useMemo(() => {
+    if (!matchResult.matches.length) {
+      return [{ text: testText, highlighted: false }];
+    }
+
+    const parts: { text: string; highlighted: boolean; key: string }[] = [];
+    let lastIndex = 0;
+
+    matchResult.matches.forEach((match, idx) => {
+      if (match.start > lastIndex) {
+        parts.push({
+          text: testText.slice(lastIndex, match.start),
+          highlighted: false,
+          key: `t-${idx}-${lastIndex}`,
+        });
+      }
+      parts.push({
+        text: match.text,
+        highlighted: true,
+        key: `h-${idx}-${match.start}`,
+      });
+      lastIndex = match.end;
+    });
+
+    if (lastIndex < testText.length) {
+      parts.push({
+        text: testText.slice(lastIndex),
+        highlighted: false,
+        key: `t-end-${lastIndex}`,
+      });
+    }
+
+    return parts;
+  }, [matchResult.matches, testText]);
+
   useEffect(() => {
-    const raw = localStorage.getItem("regex-tester-fa");
-    if (!raw) {
-      setHasLoaded(true);
-      return;
-    }
-    try {
-      const saved = JSON.parse(raw) as {
-        pattern?: string;
-        flags?: Record<FlagKey, boolean>;
-        text?: string;
-        presetId?: string | null;
-      };
-      if (saved.pattern) setPattern(saved.pattern);
-      if (saved.flags) setFlags(saved.flags);
-      if (saved.text) setTestText(saved.text);
-      if (typeof saved.presetId === "string") setPresetId(saved.presetId);
-      setHasLoaded(true);
-    } catch {
-      setHasLoaded(true);
-      // ignore parse errors
-    }
+    hasLoaded.current = true;
   }, []);
 
   useEffect(() => {
-    if (!hasLoaded) return;
+    if (!hasLoaded.current) return;
     localStorage.setItem(
       "regex-tester-fa",
       JSON.stringify({
@@ -143,7 +140,7 @@ export default function RegexPlayground() {
         presetId,
       }),
     );
-  }, [flags, hasLoaded, pattern, presetId, testText]);
+  }, [flags, pattern, presetId, testText]);
 
   return (
     <section className="rounded-2xl bg-white shadow-sm ring-1 ring-slate-100">
@@ -165,9 +162,9 @@ export default function RegexPlayground() {
             الگو را فقط بنویسید؛ نیازی به اسلش‌های / / نیست. خطاهای الگو در
             مراحل بعدی بررسی خواهند شد.
           </p>
-          {error && (
+          {matchResult.error && (
             <p className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
-              {error}
+              {matchResult.error}
             </p>
           )}
         </div>
@@ -234,10 +231,10 @@ export default function RegexPlayground() {
 
       <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 bg-slate-50 px-6 py-4 text-sm text-slate-700">
         <span className="rounded-full bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200">
-          پرچم‌های اعمال‌شده: {appliedFlags || "بدون پرچم"}
+          پرچم‌های اعمال‌شده: {matchResult.appliedFlags || "بدون پرچم"}
         </span>
         <span className="rounded-full bg-white px-3 py-1 shadow-sm ring-1 ring-slate-200">
-          تعداد تطابق‌ها: {matches.length}
+          تعداد تطابق‌ها: {matchResult.matches.length}
         </span>
         <span className="text-xs text-slate-500">
           جدول نتایج و هایلایت متن در ادامه نمایش داده خواهد شد.
@@ -305,7 +302,7 @@ export default function RegexPlayground() {
             نمایش هایلایت‌شده
           </p>
           <div className="min-h-[160px] whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm leading-7 text-slate-800">
-            {matches.length === 0 ? (
+            {matchResult.matches.length === 0 ? (
               <span className="text-slate-500">هیچ موردی یافت نشد.</span>
             ) : (
               highlightedSegments.map((segment) =>
@@ -341,10 +338,10 @@ export default function RegexPlayground() {
               <span>گروه‌ها</span>
             </div>
             <div className="divide-y divide-slate-100 text-sm">
-              {matches.length === 0 ? (
+              {matchResult.matches.length === 0 ? (
                 <div className="px-3 py-4 text-slate-500">هیچ نتیجه‌ای نیست.</div>
               ) : (
-                matches.map((match) => (
+                matchResult.matches.map((match) => (
                   <div
                     key={`${match.index}-${match.start}`}
                     className="grid grid-cols-5 items-start px-3 py-3 text-slate-800"
