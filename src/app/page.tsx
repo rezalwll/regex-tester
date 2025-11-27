@@ -32,6 +32,30 @@ export default function Home() {
         </header>
 
         <RegexPlayground />
+
+        <section className="grid gap-4 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm md:grid-cols-3">
+          <div className="space-y-2">
+            <h2 className="text-base font-bold text-slate-900">نکته ۱</h2>
+            <p className="text-sm leading-6 text-slate-700">
+              اگر پرچم g را بردارید، فقط اولین تطابق نشان داده می‌شود. برای مشاهده
+              همه تطابق‌ها این پرچم را فعال نگه دارید.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-base font-bold text-slate-900">نکته ۲</h2>
+            <p className="text-sm leading-6 text-slate-700">
+              در صورت فعال کردن پرچم u، کاراکترهای فارسی و سایر حروف یونیکد به
+              درستی تشخیص داده می‌شوند.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-base font-bold text-slate-900">نکته ۳</h2>
+            <p className="text-sm leading-6 text-slate-700">
+              از مثال‌های آماده برای یادگیری سریع استفاده کنید و سپس الگو را به
+              نیاز خود سفارشی نمایید.
+            </p>
+          </div>
+        </section>
       </div>
     </div>
   );
