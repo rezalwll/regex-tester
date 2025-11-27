@@ -2,6 +2,7 @@
   "name": "regex-tester-fa",
   "version": "0.1.0",
   "private": true,
+  "description": "Farsi-first Regex playground with highlights, presets, and RTL UI built on Next.js",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
