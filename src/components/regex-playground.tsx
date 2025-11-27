@@ -28,6 +28,41 @@ export default function RegexPlayground() {
     [flags],
   );
 
+  const highlightedSegments = useMemo(() => {
+    if (!matches.length) {
+      return [{ text: testText, highlighted: false }];
+    }
+
+    const parts: { text: string; highlighted: boolean; key: string }[] = [];
+    let lastIndex = 0;
+
+    matches.forEach((match, idx) => {
+      if (match.start > lastIndex) {
+        parts.push({
+          text: testText.slice(lastIndex, match.start),
+          highlighted: false,
+          key: `t-${idx}-${lastIndex}`,
+        });
+      }
+      parts.push({
+        text: match.text,
+        highlighted: true,
+        key: `h-${idx}-${match.start}`,
+      });
+      lastIndex = match.end;
+    });
+
+    if (lastIndex < testText.length) {
+      parts.push({
+        text: testText.slice(lastIndex),
+        highlighted: false,
+        key: `t-end-${lastIndex}`,
+      });
+    }
+
+    return parts;
+  }, [matches, testText]);
+
   const toggleFlag = (flag: FlagKey) => {
     setFlags((prev) => ({ ...prev, [flag]: !prev[flag] }));
   };
@@ -137,6 +172,90 @@ export default function RegexPlayground() {
         <span className="text-xs text-slate-500">
           جدول نتایج و هایلایت متن در ادامه نمایش داده خواهد شد.
         </span>
+      </div>
+
+      <div className="grid gap-6 border-t border-slate-100 p-6 md:grid-cols-2">
+        <div className="space-y-3">
+          <p className="text-sm font-semibold text-slate-800">
+            نمایش هایلایت‌شده
+          </p>
+          <div className="min-h-[160px] whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm leading-7 text-slate-800">
+            {matches.length === 0 ? (
+              <span className="text-slate-500">هیچ موردی یافت نشد.</span>
+            ) : (
+              highlightedSegments.map((segment) =>
+                segment.highlighted ? (
+                  <mark
+                    key={segment.key}
+                    className="rounded-md bg-yellow-200 px-0.5 font-semibold text-slate-900 underline decoration-dotted decoration-slate-600"
+                  >
+                    {segment.text}
+                  </mark>
+                ) : (
+                  <span key={segment.key}>{segment.text}</span>
+                ),
+              )
+            )}
+          </div>
+          <p className="text-xs text-slate-500 leading-5">
+            هر بخش زرد رنگ یکی از تطابق‌های الگو است. برای گروه‌ها و ایندکس‌ها
+            جدول کنار را ببینید.
+          </p>
+        </div>
+
+        <div className="space-y-3">
+          <p className="text-sm font-semibold text-slate-800">
+            فهرست نتایج و گروه‌ها
+          </p>
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="grid grid-cols-5 bg-slate-50 px-3 py-2 text-[13px] font-semibold text-slate-700">
+              <span>#</span>
+              <span>متن</span>
+              <span>شروع</span>
+              <span>پایان</span>
+              <span>گروه‌ها</span>
+            </div>
+            <div className="divide-y divide-slate-100 text-sm">
+              {matches.length === 0 ? (
+                <div className="px-3 py-4 text-slate-500">هیچ نتیجه‌ای نیست.</div>
+              ) : (
+                matches.map((match) => (
+                  <div
+                    key={`${match.index}-${match.start}`}
+                    className="grid grid-cols-5 items-start px-3 py-3 text-slate-800"
+                  >
+                    <span className="text-sm font-semibold text-blue-700">
+                      {match.index}
+                    </span>
+                    <span className="truncate" title={match.text}>
+                      {match.text || "—"}
+                    </span>
+                    <span className="text-slate-600">{match.start}</span>
+                    <span className="text-slate-600">{match.end}</span>
+                    <span className="space-y-1 text-xs text-slate-600">
+                      {match.groups.length === 0 ? (
+                        <span className="text-slate-400">گروهی ندارد</span>
+                      ) : (
+                        match.groups.map((g, idx) => (
+                          <span
+                            key={`${match.index}-g-${idx}`}
+                            className="block rounded bg-slate-100 px-2 py-1"
+                          >
+                            گروه {idx + 1}: {g || "—"}
+                          </span>
+                        ))
+                      )}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+          <p className="text-xs text-slate-500 leading-5">
+            ایندکس‌ها بر اساس کاراکترهای متن محاسبه شده‌اند (صفرمبنا). اگر پرچم
+            g فعال باشد همه تطابق‌ها فهرست می‌شوند.
+          </p>
+        </div>
       </div>
     </section>
   );
