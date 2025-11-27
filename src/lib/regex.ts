@@ -6,7 +6,7 @@ export type RegexMatch = {
   groups: string[];
 };
 
-const allowedFlags = new Set(["g", "i", "m"]);
+const allowedFlags = new Set(["g", "i", "m", "u"]);
 
 export function normalizeFlags(flags: string): string {
   const unique: string[] = [];

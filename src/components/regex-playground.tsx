@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { regexPresets } from "@/data/presets";
 import { findMatches, type RegexMatch } from "@/lib/regex";
 
-type FlagKey = "g" | "i" | "m";
+type FlagKey = "g" | "i" | "m" | "u";
 
 const defaultText = `این یک متن نمونه فارسی است تا الگوهای شما روی آن آزمایش شود.
 می‌توانید هر متنی وارد کنید و نتیجه را ببینید. اعداد ۱۲۳۴۵ و ایمیل test@example.com هم وجود دارد.`;
@@ -14,11 +15,13 @@ export default function RegexPlayground() {
     g: true,
     i: false,
     m: false,
+    u: false,
   });
   const [testText, setTestText] = useState(defaultText);
   const [matches, setMatches] = useState<RegexMatch[]>([]);
   const [error, setError] = useState<string | undefined>();
   const [appliedFlags, setAppliedFlags] = useState("");
+  const [presetId, setPresetId] = useState<string | null>(null);
 
   const activeFlagString = useMemo(
     () =>
@@ -67,6 +70,23 @@ export default function RegexPlayground() {
     setFlags((prev) => ({ ...prev, [flag]: !prev[flag] }));
   };
 
+  const applyPreset = (id: string) => {
+    const preset = regexPresets.find((p) => p.id === id);
+    if (!preset) return;
+
+    setPattern(preset.pattern);
+    setTestText(preset.sample);
+    setPresetId(id);
+
+    const nextFlags: Record<FlagKey, boolean> = { g: false, i: false, m: false, u: false };
+    preset.flags.split("").forEach((f) => {
+      if (f === "g" || f === "i" || f === "m" || f === "u") {
+        nextFlags[f] = true;
+      }
+    });
+    setFlags(nextFlags);
+  };
+
   useEffect(() => {
     if (!pattern.trim()) {
       setError("لطفاً یک الگوی Regex وارد کنید.");
@@ -79,6 +99,37 @@ export default function RegexPlayground() {
     setError(result.error);
     setAppliedFlags(result.appliedFlags);
   }, [activeFlagString, pattern, testText]);
+
+  useEffect(() => {
+    const raw = localStorage.getItem("regex-tester-fa");
+    if (!raw) return;
+    try {
+      const saved = JSON.parse(raw) as {
+        pattern?: string;
+        flags?: Record<FlagKey, boolean>;
+        text?: string;
+        presetId?: string | null;
+      };
+      if (saved.pattern) setPattern(saved.pattern);
+      if (saved.flags) setFlags(saved.flags);
+      if (saved.text) setTestText(saved.text);
+      if (typeof saved.presetId === "string") setPresetId(saved.presetId);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(
+      "regex-tester-fa",
+      JSON.stringify({
+        pattern,
+        flags,
+        text: testText,
+        presetId,
+      }),
+    );
+  }, [flags, pattern, presetId, testText]);
 
   return (
     <section className="rounded-2xl bg-white shadow-sm ring-1 ring-slate-100">
@@ -109,7 +160,7 @@ export default function RegexPlayground() {
         <div className="space-y-3">
           <p className="text-sm font-semibold text-slate-800">پرچم‌ها</p>
           <div className="flex flex-wrap gap-3">
-            {(["g", "i", "m"] as FlagKey[]).map((flag) => (
+            {(["g", "i", "m", "u"] as FlagKey[]).map((flag) => (
               <button
                 key={flag}
                 type="button"
@@ -124,7 +175,9 @@ export default function RegexPlayground() {
                     ? "جست‌وجوی همه نتایج"
                     : flag === "i"
                       ? "عدم حساسیت به حروف بزرگ و کوچک"
-                      : "حالت چندخطی برای تطبیق ^ و $"
+                      : flag === "m"
+                        ? "حالت چندخطی برای تطبیق ^ و $"
+                        : "پشتیبانی یونیکد برای حروف فارسی/بین‌المللی"
                 }
               >
                 <span className="font-semibold">{flag}</span>
@@ -133,14 +186,17 @@ export default function RegexPlayground() {
                     ? "سراسری"
                     : flag === "i"
                       ? "غیرحساس"
-                      : "چندخطی"}
+                      : flag === "m"
+                        ? "چندخطی"
+                        : "یونیکد"}
                 </span>
               </button>
             ))}
           </div>
           <p className="text-xs text-slate-500 leading-5">
-            پرچم g تمام نتایج را برمی‌گرداند، i حساسیت به حروف را حذف می‌کند و
-            m باعث می‌شود ^ و $ روی خطوط جداگانه هم کار کنند.
+            پرچم g تمام نتایج را برمی‌گرداند، i حساسیت به حروف را حذف می‌کند،
+            m باعث می‌شود ^ و $ روی خطوط جداگانه هم کار کنند و u برای پشتیبانی
+            از حروف یونیکد مانند فارسی است.
           </p>
         </div>
       </div>
@@ -172,6 +228,52 @@ export default function RegexPlayground() {
         <span className="text-xs text-slate-500">
           جدول نتایج و هایلایت متن در ادامه نمایش داده خواهد شد.
         </span>
+      </div>
+
+      <div className="space-y-3 border-t border-slate-100 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm font-semibold text-slate-800">
+            مثال‌های آماده برای شروع سریع
+          </p>
+          {presetId && (
+            <span className="text-xs text-slate-500">
+              مثال فعال: {regexPresets.find((p) => p.id === presetId)?.title}
+            </span>
+          )}
+        </div>
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {regexPresets.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => applyPreset(preset.id)}
+              className={`group flex h-full flex-col justify-between rounded-xl border px-4 py-3 text-right transition ${
+                presetId === preset.id
+                  ? "border-blue-500 bg-blue-50/60 shadow-sm"
+                  : "border-slate-200 bg-white hover:border-blue-200 hover:shadow-sm"
+              }`}
+            >
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-slate-900">{preset.title}</p>
+                <p className="text-xs leading-5 text-slate-600">
+                  {preset.description}
+                </p>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+                <span className="rounded-full bg-slate-100 px-2 py-1 font-mono">
+                  {preset.pattern}
+                </span>
+                <span className="rounded-full bg-slate-100 px-2 py-1">
+                  پرچم‌ها: {preset.flags || "—"}
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-slate-500 leading-5">
+          با انتخاب هر مثال، الگو، پرچم‌ها و متن نمونه تنظیم می‌شود تا سریع نتیجه
+          را ببینید و سفارشی‌سازی کنید.
+        </p>
       </div>
 
       <div className="grid gap-6 border-t border-slate-100 p-6 md:grid-cols-2">
