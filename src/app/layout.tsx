@@ -27,6 +27,7 @@ export default function RootLayout({
   return (
     <html lang="fa" dir="rtl">
       <body
+        suppressHydrationWarning
         className={`${vazir.variable} ${geistMono.variable} antialiased bg-slate-50 text-slate-900`}
       >
         {children}

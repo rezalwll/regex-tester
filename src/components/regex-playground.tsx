@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { regexPresets } from "@/data/presets";
 import { findMatches, type RegexMatch } from "@/lib/regex";
 
@@ -10,38 +10,16 @@ const defaultText = `این یک متن نمونه فارسی است تا الگ
 می‌توانید هر متنی وارد کنید و نتیجه را ببینید. اعداد ۱۲۳۴۵ و 12345 و ایمیل test@example.com هم وجود دارد.`;
 
 export default function RegexPlayground() {
-  const savedState =
-    typeof window === "undefined"
-      ? null
-      : (() => {
-          const raw = localStorage.getItem("regex-tester-fa");
-          if (!raw) return null;
-          try {
-            return JSON.parse(raw) as {
-              pattern?: string;
-              flags?: Record<FlagKey, boolean>;
-              text?: string;
-              presetId?: string | null;
-            };
-          } catch {
-            return null;
-          }
-        })();
-
-  const [pattern, setPattern] = useState(savedState?.pattern ?? "\\d+");
-  const [flags, setFlags] = useState<Record<FlagKey, boolean>>(
-    savedState?.flags ?? {
-      g: true,
-      i: false,
-      m: false,
-      u: false,
-    },
-  );
-  const [testText, setTestText] = useState(savedState?.text ?? defaultText);
-  const [presetId, setPresetId] = useState<string | null>(
-    savedState?.presetId ?? null,
-  );
-  const hasLoaded = useRef(false);
+  const [pattern, setPattern] = useState("\\d+");
+  const [flags, setFlags] = useState<Record<FlagKey, boolean>>({
+    g: true,
+    i: false,
+    m: false,
+    u: false,
+  });
+  const [testText, setTestText] = useState(defaultText);
+  const [presetId, setPresetId] = useState<string | null>(null);
+  const [hydrated, setHydrated] = useState(false);
 
   const activeFlagString = useMemo(
     () =>
@@ -126,11 +104,30 @@ export default function RegexPlayground() {
   }, [matchResult.matches, testText]);
 
   useEffect(() => {
-    hasLoaded.current = true;
+    // Load persisted state on the client after hydration to avoid mismatches with the SSR markup.
+    try {
+      const raw = localStorage.getItem("regex-tester-fa");
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          pattern?: string;
+          flags?: Record<FlagKey, boolean>;
+          text?: string;
+          presetId?: string | null;
+        };
+        if (parsed.pattern) setPattern(parsed.pattern);
+        if (parsed.flags) setFlags(parsed.flags);
+        if (parsed.text) setTestText(parsed.text);
+        if (parsed.presetId) setPresetId(parsed.presetId);
+      }
+    } catch {
+      // ignore malformed localStorage entries
+    } finally {
+      setHydrated(true);
+    }
   }, []);
 
   useEffect(() => {
-    if (!hasLoaded.current) return;
+    if (!hydrated) return;
     localStorage.setItem(
       "regex-tester-fa",
       JSON.stringify({
@@ -140,7 +137,7 @@ export default function RegexPlayground() {
         presetId,
       }),
     );
-  }, [flags, pattern, presetId, testText]);
+  }, [flags, hydrated, pattern, presetId, testText]);
 
   return (
     <section className="rounded-2xl bg-white shadow-sm ring-1 ring-slate-100">
