@@ -56,6 +56,38 @@ export default function Home() {
             </p>
           </div>
         </section>
+
+        <section className="space-y-4 rounded-2xl border border-dashed border-blue-200 bg-blue-50/50 p-6 shadow-inner">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-extrabold text-blue-900">
+              راهنمای سریع عبارات باقاعده
+            </h2>
+            <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-blue-200">
+              مرور الگوهای پرکاربرد
+            </span>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {[
+              { title: "کاراکتر هرچیز (.)", example: ".", note: "هر کاراکتری جز \\n" },
+              { title: "عدد (\\d)", example: "\\d+", note: "اعداد متوالی" },
+              { title: "کلمه (\\w)", example: "\\w+", note: "حروف/اعداد و زیرخط" },
+              { title: "شروع/پایان (^/$)", example: "^شروع.*پایان$", note: "سربرگ و انتهای خط" },
+              { title: "گروه‌گیری", example: "(\\+98|0)?9\\d{9}", note: "پرانتز برای گروه‌ها" },
+              { title: "کلاس حروف", example: "[A-Za-z]{3,5}", note: "الگوهای محدود شده" },
+            ].map((item) => (
+              <div
+                key={item.title}
+                className="rounded-xl bg-white/70 p-4 text-right shadow-sm ring-1 ring-blue-100"
+              >
+                <p className="text-sm font-bold text-blue-900">{item.title}</p>
+                <p className="mt-2 inline-block rounded-md bg-slate-900 px-2 py-1 font-mono text-xs text-blue-100">
+                  {item.example}
+                </p>
+                <p className="mt-2 text-xs text-slate-700">{item.note}</p>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );
