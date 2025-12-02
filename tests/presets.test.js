@@ -1,0 +1,1 @@
+import test from"node:test";import assert from"node:assert/strict";import{presetById,presets}from"../src/presets.js";test("preset identifiers are unique and retrievable",()=>{assert.equal(new Set(presets.map(x=>x.id)).size,presets.length);assert.equal(presetById("iso-date").flags,"g")});

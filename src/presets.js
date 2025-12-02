@@ -1,0 +1,1 @@
+export const presets=[{id:"email-shape",label:"Email shape",source:"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",flags:"i"},{id:"iso-date",label:"ISO date",source:"\\b\\d{4}-\\d{2}-\\d{2}\\b",flags:"g"},{id:"duplicate-word",label:"Duplicate word",source:"\\b(?<word>\\w+)\\s+\\k<word>\\b",flags:"gi"}];export function presetById(id){return presets.find((preset)=>preset.id===id)??null;}
