@@ -1,0 +1,1 @@
+import test from"node:test";import assert from"node:assert/strict";import{findOverlapping}from"../src/regex/overlap.js";test("overlap mode retains adjacent start positions",()=>assert.deepEqual(findOverlapping(/ana/,"banana").map(x=>x.index),[1,3]));

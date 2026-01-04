@@ -1,0 +1,1 @@
+export function findOverlapping(regex,input,limit=100){const expression=new RegExp(`(?=(${regex.source}))`,regex.flags.replace("g","")+"g"),results=[];for(const match of input.matchAll(expression)){results.push({value:match[1],index:match.index});if(results.length===limit)break;}return results;}
