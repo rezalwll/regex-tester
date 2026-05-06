@@ -1,0 +1,1 @@
+import test from"node:test";import assert from"node:assert/strict";import{quantifierRisk}from"../src/safety/quantifiers.js";import{executionBudget}from"../src/safety/input-budget.js";test("safe-looking patterns still receive a finite budget",()=>{assert.equal(quantifierRisk("^[a-z]+$").level,"low");assert.ok(executionBudget(1_000_000,"low")<=250)});
